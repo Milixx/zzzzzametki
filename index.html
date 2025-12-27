@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Мои Заметки</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+</head>
+<body>
+    <!-- Экран входа/регистрации -->
+    <div id="authScreen" class="screen active">
+        <div class="auth-container">
+            <h1>📝 Мои Заметки</h1>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Вход</button>
+                <button class="tab-btn" data-tab="register">Регистрация</button>
+            </div>
+            
+            <div id="loginForm" class="auth-form active">
+                <input type="text" id="loginUsername" placeholder="Имя пользователя" required>
+                <input type="password" id="loginPassword" placeholder="Пароль" required>
+                <button onclick="login()">Войти</button>
+                <p class="error-message" id="loginError"></p>
+            </div>
+            
+            <div id="registerForm" class="auth-form">
+                <input type="text" id="registerUsername" placeholder="Имя пользователя" required>
+                <input type="password" id="registerPassword" placeholder="Пароль" required>
+                <input type="password" id="registerPasswordConfirm" placeholder="Подтвердите пароль" required>
+                <button onclick="register()">Зарегистрироваться</button>
+                <p class="error-message" id="registerError"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной экран приложения -->
+    <div id="appScreen" class="screen">
+        <!-- Шапка -->
+        <header class="header">
+            <h2>📝 Мои Заметки</h2>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="showCategories()" title="Категории">🏷️</button>
+                <button class="icon-btn" onclick="showSqlView()" title="Просмотр БД">📊</button>
+                <button class="icon-btn" onclick="logout()" title="Выйти">🚪</button>
+            </div>
+        </header>
+
+        <!-- Фильтр по категориям -->
+        <div class="category-filter">
+            <select id="categoryFilter" onchange="filterNotes()">
+                <option value="all">Все заметки</option>
+            </select>
+        </div>
+
+        <!-- Кнопка добавления заметки -->
+        <button class="add-note-btn" onclick="showAddNoteForm()" title="Добавить заметку">+</button>
+
+        <!-- Список заметок -->
+        <div class="notes-container" id="notesContainer">
+            <!-- Заметки будут добавлены с помощью JavaScript -->
+        </div>
+
+        <!-- Форма добавления/редактирования заметки -->
+        <div id="noteFormModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="noteFormTitle">Новая заметка</h3>
+                    <button class="close-btn" onclick="closeNoteForm()">×</button>
+                </div>
+                <form id="noteForm" onsubmit="saveNote(event)">
+                    <input type="text" id="noteTitle" placeholder="Заголовок" required>
+                    <textarea id="noteContent" placeholder="Текст заметки" required></textarea>
+                    <select id="noteCategory" required>
+                        <option value="">Выберите категорию</option>
+                    </select>
+                    <div class="form-actions">
+                        <button type="button" onclick="closeNoteForm()">Отмена</button>
+                        <button type="submit">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно категорий -->
+        <div id="categoriesModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Категории</h3>
+                    <button class="close-btn" onclick="closeCategoriesModal()">×</button>
+                </div>
+                <div class="categories-form">
+                    <input type="text" id="newCategoryName" placeholder="Название категории">
+                    <button onclick="addCategory()">Добавить категорию</button>
+                </div>
+                <div class="categories-list" id="categoriesList">
+                    <!-- Категории будут добавлены с помощью JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для просмотра SQL таблиц -->
+    <div id="sqlViewModal" class="modal">
+        <div class="modal-content sql-modal">
+            <div class="modal-header">
+                <h3>📊 Просмотр базы данных (SQL)</h3>
+                <button class="close-btn" onclick="closeSqlViewModal()">×</button>
+            </div>
+            <div class="sql-tabs">
+                <button class="sql-tab-btn active" onclick="showSqlTable('users', this)">Пользователи</button>
+                <button class="sql-tab-btn" onclick="showSqlTable('categories', this)">Категории</button>
+                <button class="sql-tab-btn" onclick="showSqlTable('notes', this)">Заметки</button>
+                <button class="sql-tab-btn" onclick="showSqlTable('all', this)">Все данные</button>
+            </div>
+            <div class="sql-view-container">
+                <div id="sqlQueryResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SQL.js библиотека -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <script src="database.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
